@@ -1,0 +1,194 @@
+﻿<template>
+    <article class="slds-card slds-card_boundary slds-card_related-list-fix">
+                    
+        <!-- Proposal List Spinner -->
+        <template if:true={showProposalListSpinner}>
+            <lightning-spinner
+                alternative-text="Loading"
+                variant="brand"
+            ></lightning-spinner>
+        </template>
+
+        <lightning-card title="Proposals" icon-name="standard:case_change_status">
+
+            <!-- Natively places buttons on the far-right side, level with the title -->
+            <div slot="actions">
+                
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Refresh proposals"
+                    title="Refresh"
+                    variant="border-filled"
+                    onclick={handleProposalsListRefresh}
+                    disabled={showProposalListSpinner}
+                    class="slds-var-m-left_x-small">
+                </lightning-button-icon>  
+
+                <lightning-button 
+                    label="New"
+                    title="Add a new Proposal"
+                    variant="neutral" 
+                    onclick={handleAddNewProposal}
+                    class="slds-var-m-left_x-small">
+                </lightning-button>              
+                
+                <template if:true={hasSelectedProposals}>
+                    <lightning-button 
+                        label="Send Selected" 
+                        variant="brand" 
+                        onclick={handleSendSelectedProposals}
+                        class="slds-var-m-left_x-small">
+                    </lightning-button>
+                    <lightning-button 
+                        label="Delete Selected" 
+                        variant="destructive" 
+                        onclick={handleDeleteSelectedProposals}
+                        class="slds-var-m-left_x-small">
+                    </lightning-button>
+                </template>
+
+            </div>
+
+            <!-- Datatable Container -->
+            <div class="slds-var-m-horizontal_medium slds-var-m-bottom_medium">    
+                <lightning-datatable
+                    key-field="Id"
+                    data={proposals}
+                    columns={columns}
+                    onrowselection={handleProposalRowSelection}
+                    onrowaction={handleProposalRowAction}>
+                </lightning-datatable>
+            </div>
+
+        </lightning-card>
+    </article>
+
+
+    <!-- Modal for Add Proposal -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open block-background-scrolling">
+            <div class="slds-modal__container">
+                
+                <!-- Header -->
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">
+                        New Proposal
+                    </h2>
+                </header>
+
+                <!-- Body -->
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-3">
+                            <lightning-combobox
+                                label="Category"
+                                options={categories}
+                                value={selectedCategory}
+                                onchange={handleCategoryChange}
+                            ></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                            <lightning-input
+                                label="Product Name"
+                                value={productName}
+                                onchange={handleProductSearch}
+                            ></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of_3 slds-grid_vertical-align-end">
+                            <lightning-button
+                                label="Search"
+                                onclick={handleSearch}
+                            ></lightning-button>
+                        </div>
+                    </div>
+
+                    <article class="slds-card"> 
+                        <!-- Conditionally render the search results section only if there are search results -->
+                        <template if:true={hasSearchResults}>
+                            <h3 class="slds-text-heading_small slds-m-bottom_small slds-m-top_medium">
+                                Found Products:
+                            </h3>
+                            
+                            <!-- Products List Spinner -->
+                            <template if:true={showProductsListSpinner}>
+                                <lightning-spinner
+                                    alternative-text="Loading"
+                                    variant="brand"
+                                ></lightning-spinner>
+                            </template>
+
+                            <!-- Conditionally render the "Add Selected" button only if there are selected search results -->
+                            <template if:true={hasSelectedSearchResults}>
+                                <div class="slds-m-top_small slds-m-bottom_small">
+                                    <lightning-button
+                                        label="Add Selected"
+                                        onclick={addSelectedProductsToProposal}
+                                        variant="success"
+                                    ></lightning-button>
+                                </div>
+                            </template>
+
+                            <!-- Search Results Data Table -->
+                            <lightning-datatable
+                                key-field="Id"
+                                data={searchResults}
+                                columns={searchColumns}
+                                onrowaction={handleSearchResultRowAction}
+                                onrowselection={handleSearchResultSelection}
+                                selected-rows={selectedSearchResultIds}
+                                row-attributes="disabled: true"
+                            ></lightning-datatable>
+
+                            <!-- Conditionally render the "Add Selected" button only if there are selected search results -->
+                            <template if:true={hasSelectedSearchResults}>
+                                <div class="slds-m-top_small slds-m-bottom_small">
+                                    <lightning-button
+                                        label="Add Selected"
+                                        onclick={addSelectedProductsToProposal}
+                                        variant="success"
+                                    ></lightning-button>
+                                </div>
+                            </template>
+
+                        </template>
+
+                        <!-- Conditionally render the "Added Products" section only if there are added products -->
+                        <template if:true={hasProposalProducts}>
+                            <h3 class="slds-text-heading_small slds-m-bottom_small slds-m-top_medium">
+                                Added Products:
+                            </h3>
+                            <!-- Added Products Data Table -->
+                            <lightning-datatable
+                                key-field="Id"
+                                data={proposalProducts}
+                                columns={proposalColumns}
+                                onrowaction={handleAddedProductRowAction}
+                                draft-values={draftValues}
+                                oncellchange={handleCellChange}
+                                hide-checkbox-column
+                                suppress-bottom-bar
+                            ></lightning-datatable>
+                        </template>
+
+                    </article>
+                </div>
+
+                <!-- Footer -->
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick={handleCancel}>
+                        Cancel
+                    </button>
+                    <button class="slds-button slds-button_brand" onclick={handleSave} disabled={disableSave}>
+                        Save
+                    </button>
+                </footer>
+                
+            </div>
+        </section>
+        
+        <!-- Shades and blurs the background when the modal is open -->
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    
+    </template>
+
+</template>

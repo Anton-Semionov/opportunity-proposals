@@ -1,0 +1,4 @@
+.block-background-scrolling {
+    overscroll-behavior: contain;
+    overflow-y: auto;
+}

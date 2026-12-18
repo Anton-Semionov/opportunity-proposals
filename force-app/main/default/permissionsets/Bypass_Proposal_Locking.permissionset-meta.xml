@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Bypass_Proposal_Locking</name>
+    </customPermissions>
+    <description>Allow deletion and modification of non-Draft proposals by bypassing the status locking.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Bypass Proposal Locking</label>
+</PermissionSet>
