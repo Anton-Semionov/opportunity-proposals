@@ -2,6 +2,8 @@
 
 Salesforce feature for creating and managing product proposals from an Opportunity record page. The implementation uses a Lightning Web Component (LWC), Apex controller methods, and Apex triggers to calculate proposal pricing and enforce status-based restrictions.
 
+![Opportunity Proposal preview](preview/dynamic_preview.gif)
+
 ## Features
 
 - View proposals related to an Opportunity.
@@ -53,3 +55,15 @@ sf project deploy start --source-dir force-app\main\default --target-org <org-al
 ```
 
 The object definitions listed above must already exist in the target org or be deployed separately from their metadata source.
+
+## Screenshots
+
+![Screenshot 1](preview/Screenshot%201.png)
+
+![Screenshot 2](preview/Screenshot%202.png)
+
+![Screenshot 3](preview/Screenshot%203.png)
+
+![Screenshot 4](preview/Screenshot%204.png)
+
+![Screenshot 5](preview/Screenshot%205.png)
